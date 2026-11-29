@@ -21,7 +21,10 @@ function reconcile(seed, files) {
     const last = folders.at(-1);
     const folderProduct = last && !labels[last] ? last : '';
     const findName = name => [...products.values()].find(p => p.brand === brand && normalize(p.name) === normalize(name));
-    const exact = findName(folderProduct || filename);
+    // Drive uses the Arabic folder name for this catalog product.
+    const isShieldCarb = brand === 'شيلد' && ['كاربن كلين','كاربون كلين'].includes(normalize(folderProduct));
+    const exact = isShieldCarb ? products.get('carb-cleaner') : findName(folderProduct || filename);
+    if (isShieldCarb && exact) exact.name = 'كاربن كلين (منظف الكربراتير)';
     let ids = exact ? [exact.id] : (known.get(f.id) || []).filter(id => products.get(id)?.brand === brand);
     if (!ids.length) {
       const name = folderProduct || filename || f.title;
